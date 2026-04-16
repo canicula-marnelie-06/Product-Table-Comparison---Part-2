@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Table Comparison - Part 2</title>
+    <style>
+        :root {
+            --primary: #e4258b;
+            --accent: #17f3dd;
+            --body-bg: #5D1C6A;
+            --secondary: #D8E9F0;
+            --text-light: #FFF1D3;
+            --gray: #454553;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgb(24, 235, 250);
+        }
+
+        body {
+            background-color: var(--body-bg);
+            color: var(--text-light);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Digital Aurora Animation */
+        .aurora-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--body-bg) 0%, #2a0845 100%);
+            overflow: hidden;
+        }
+
+        .aurora-bg::after {
+            content: "";
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at center, var(--primary) 0%, transparent 40%),
+                        radial-gradient(circle at 20% 30%, var(--accent) 0%, transparent 30%);
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: rotateAurora 20s infinite linear;
+        }
+
+        @keyframes rotateAurora {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* UI Containers */
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(247, 172, 11, 0.977);
+            box-shadow: var(--shadow);
+        }
+
+        h2 { 
+            text-align: center; 
+            color: var(--accent); 
+            margin-bottom: 25px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 0px var(--primary);
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 15px; }
+
+        input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--primary);
+            padding: 14px;
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus { 
+            outline: none; 
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 15px rgba(255, 176, 144, 0.3);
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary { background: var(--primary); color: var(--text-light); }
+        .btn-secondary { background: var(--secondary); color: var(--body-bg); }
+        .btn-accent { background: var(--accent); color: var(--body-bg); grid-column: span 2; }
+
+        button:hover {
+            background: linear-gradient(90deg, #eb1197, #03e5f5); 
+            transform: translateY(-3px); 
+            box-shadow: 0 5px 15px rgba(225, 3, 3, 0.91);
+            filter: brightness(1.1);
+        }
+
+        /* Table Design */
+        table {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px 0;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th { 
+            color: var(--accent);
+            padding: 15px; 
+            text-transform: uppercase; 
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        tr { 
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+        tr:hover { background: rgba(255, 255, 255, 0.15); }
+        
+        td { 
+            padding: 16px; 
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        td:first-child { border-left: 1px solid rgba(255,255,255,0.1); border-radius: 10px 0 0 10px; }
+        td:last-child { border-right: 1px solid rgba(255,255,255,0.1); border-radius: 0 10px 10px 0; }
+
+        .dragging { opacity: 0.5; background: var(--primary) !important; }
+
+        /* Mobile Responsive Table */
+        @media (max-width: 600px) {
+            thead { display: none; }
+            tr { display: block; background: rgba(0,0,0,0.2); border: 1px solid var(--primary); margin-bottom: 15px; }
+            td { display: flex; justify-content: space-between; align-items: center; border: none !important; }
+            td::before { content: attr(data-label); font-weight: bold; color: var(--accent); }
+        }
+
+        .btn-del { background: #ff4757; color: rgb(243, 8, 8); padding: 6px 12px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+    <div class="aurora-bg"></div>
+
+    <div class="container">
+        <h2>Product Table Comparison - Part 2</h2>
+        <div class="form-group">
+            <input type="text" id="pName" placeholder="Product Name">
+            <input type="number" id="pPrice" placeholder="Value (PHP)">
+            <input type="text" id="pCat" placeholder="Category">
+        </div>
+        
+        <div class="btn-grid">
+            <button class="btn-primary" onclick="addProduct('innerHTML')">Add using InnerHTML</button>
+            <button class="btn-primary" onclick="addProduct('DOM')">Add using DOM</button>
+            <button class="btn-secondary" onclick="runStress('innerHTML')">Add (InnerHTML)</button>
+            <button class="btn-secondary" onclick="runStress('DOM')">Add Rows(DOM)</button>
+            <button class="btn-accent" onclick="document.getElementById('tableBody').innerHTML=''">Delete Table</button>
+        </div>
+    </div>
+
+    <table id="productTable">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Value</th>
+                <th>Category</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <script>
+        const tbody = document.getElementById('tableBody');
+
+        function addProduct(method) {
+            const name = document.getElementById('pName').value;
+            const price = document.getElementById('pPrice').value;
+            const cat = document.getElementById('pCat').value;
+
+            if (!name || !price || !cat) {
+                alert("Buffer empty! Please fill all fields.");
+                return;
+            }
+
+            const formattedPrice = "₱" + parseFloat(price).toLocaleString();
+
+            if (method === 'innerHTML') {
+                const row = `<tr draggable="true">
+                    <td data-label="Product Name" ondblclick="makeEdit(this)">${name}</td>
+                    <td data-label="Value" ondblclick="makeEdit(this)">${formattedPrice}</td>
+                    <td data-label="Category" ondblclick="makeEdit(this)">${cat}</td>
+                    <td data-label="Delete"><button class="btn-del" onclick="this.closest('tr').remove()">Remove</button></td>
+                </tr>`;
+                tbody.insertAdjacentHTML('beforeend', row);
+            } else {
+                const tr = document.createElement('tr');
+                tr.draggable = true;
+                
+                const fields = [name, formattedPrice, cat];
+                const labels = ["Product Name", "Value", "Category"];
+
+                fields.forEach((text, i) => {
+                    const td = document.createElement('td');
+                    td.textContent = text;
+                    td.setAttribute('data-label', labels[i]);
+                    td.ondblclick = function() { makeEdit(this); };
+                    tr.appendChild(td);
+                });
+
+                const actionTd = document.createElement('td');
+                actionTd.setAttribute('data-label', 'Delete');
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn-del';
+                delBtn.textContent = 'Remove';
+                delBtn.onclick = () => tr.remove();
+                actionTd.appendChild(delBtn);
+                
+                tr.appendChild(actionTd);
+                setupDragEvents(tr);
+                tbody.appendChild(tr);
+            }
+            attachDragToAll();
+        }
+
+        function makeEdit(element) {
+            element.contentEditable = true;
+            element.focus();
+            element.onblur = () => { element.contentEditable = false; };
+        }
+
+        async function runStress(method) {
+            if (method === 'innerHTML') {
+                console.time("innerHTML");
+                let html = "";
+                for (let i = 0; i < 100; i++) {
+                    html += `<tr draggable="true">
+                        <td data-label="Product Name">Item ${i}</td>
+                        <td data-label="Price">₱${i}.00</td>
+                        <td data-label="Category">Test</td>
+                        <td data-label="Delete"><button class="btn-del" onclick="this.closest('tr').remove()">Remove</button></td>
+                    </tr>`;
+                }
+                tbody.innerHTML += html;
+                console.timeEnd("innerHTML");
+            } else {
+                console.time("DOM");
+                const fragment = document.createDocumentFragment();
+                for (let i = 0; i < 100; i++) {
+                    const tr = document.createElement('tr');
+                    tr.draggable = true;
+                    tr.innerHTML = `<td data-label="Product Name">Item ${i}</td><td data-label="Price">₱${i}.00</td><td data-label="Category">Test</td><td data-label="Delete"><button class="btn-del" onclick="this.closest('tr').remove()">Remove</button></td>`;
+                    setupDragEvents(tr);
+                    fragment.appendChild(tr);
+                }
+                tbody.appendChild(fragment);
+                console.timeEnd("DOM");
+            }
+        }
+
+        let dragSrcEl = null;
+
+        function setupDragEvents(row) {
+            row.addEventListener('dragstart', function(e) {
+                dragSrcEl = this;
+                this.classList.add('dragging');
+            });
+            row.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            row.addEventListener('drop', function(e) {
+                if (dragSrcEl !== this) {
+                    const allRows = [...tbody.querySelectorAll('tr')];
+                    const srcIdx = allRows.indexOf(dragSrcEl);
+                    const targetIdx = allRows.indexOf(this);
+                    
+                    if (srcIdx < targetIdx) {
+                        this.parentNode.insertBefore(dragSrcEl, this.nextSibling);
+                    } else {
+                        this.parentNode.insertBefore(dragSrcEl, this);
+                    }
+                }
+            });
+            row.addEventListener('dragend', function() {
+                this.classList.remove('dragging');
+            });
+        }
+
+        function attachDragToAll() {
+            tbody.querySelectorAll('tr').forEach(setupDragEvents);
+        }
+    </script>
+</body>
+</html>
